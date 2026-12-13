@@ -1,4 +1,5 @@
 # ⚽ Analista Tático IA
+**🔗 [Abrir o app ao vivo](https://tactical-coach-ai.streamlit.app/)**: funciona direto no navegador, sem instalar nada.
 
 > **Do dado à decisão do treinador.** Uma ferramenta que analisa uma temporada ou os últimos jogos de um time e responde, com números, às perguntas da comissão técnica: por onde sofremos gols, onde perdemos a bola, por que não convertemos posse em gol e como os jogadores se posicionam. Uma camada de IA escreve o relatório e responde a perguntas em linguagem natural, sempre citando o dado que sustenta cada afirmação.
 
