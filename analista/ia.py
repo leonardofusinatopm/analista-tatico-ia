@@ -140,10 +140,23 @@ def _mensagens(fatos: dict, pedido: str) -> list[dict]:
 
 def transmitir(fatos: dict, pedido: str | None = None, chave: str | None = None):
     """Gera o texto em streaming (para o app mostrar enquanto escreve)."""
-    cliente = _cliente(chave)
-    with cliente.messages.stream(model=MODELO, max_tokens=2500, system=SISTEMA,
-                                 messages=_mensagens(fatos, pedido or PEDIDO_RELATORIO)) as stream:
-        yield from stream.text_stream
+    import anthropic
+
+    cliente = _cliente(chave.strip() if chave else None)
+    try:
+        with cliente.messages.stream(model=MODELO, max_tokens=2500, system=SISTEMA,
+                                     messages=_mensagens(fatos, pedido or PEDIDO_RELATORIO)) as stream:
+            yield from stream.text_stream
+    except anthropic.AuthenticationError:
+        yield ("⚠️ A chave da API não foi aceita. Confira se ela foi criada em console.anthropic.com "
+               "(começa com `sk-ant-api03-`) e se foi colada inteira, sem espaços.")
+    except anthropic.BadRequestError as erro:
+        if "credit" in str(erro).lower():
+            yield "⚠️ A conta da API está sem créditos. Adicione créditos em console.anthropic.com → Billing."
+        else:
+            yield "⚠️ A API recusou o pedido. Tente de novo em instantes."
+    except anthropic.APIError:
+        yield "⚠️ Não foi possível falar com a IA agora. Tente de novo em instantes."
 
 
 def destaques_automaticos(fatos: dict) -> list[str]:
