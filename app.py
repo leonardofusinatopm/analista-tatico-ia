@@ -34,13 +34,18 @@ def tabela(df: pd.DataFrame, **kw):
     st.dataframe(df, width="stretch", hide_index=True, **kw)
 
 
-def chave_api() -> str | None:
+def chave_configurada() -> str | None:
+    """Chave definida pelo dono do app (secrets do Streamlit ou variável de ambiente)."""
     try:
         if "ANTHROPIC_API_KEY" in st.secrets:
             return st.secrets["ANTHROPIC_API_KEY"]
     except Exception:  # sem arquivo de secrets
         pass
-    return os.environ.get("ANTHROPIC_API_KEY") or st.session_state.get("chave_usuario") or None
+    return os.environ.get("ANTHROPIC_API_KEY")
+
+
+def chave_api() -> str | None:
+    return chave_configurada() or (st.session_state.get("chave_usuario") or "").strip() or None
 
 
 ev_todos, partidas = dados()
@@ -68,7 +73,7 @@ with st.sidebar:
         selecao = jogos_time
 
     st.divider()
-    if not chave_api():
+    if not chave_configurada():
         st.text_input("Chave da API da Anthropic (opcional)", type="password", key="chave_usuario",
                       help="Necessária só para o relatório escrito e as perguntas em linguagem natural. "
                            "A chave fica apenas nesta sessão.")
